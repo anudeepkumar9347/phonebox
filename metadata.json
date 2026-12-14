@@ -1,0 +1,6 @@
+{
+  "name": "Phonebox & OrbitNAS Mobile Suite",
+  "description": "POCO M3 Phonebox portrait phone and landscape OrbitNAS desk screens alongside Mobile Drive, Mobile Music (Sonora), and Mobile Movies.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

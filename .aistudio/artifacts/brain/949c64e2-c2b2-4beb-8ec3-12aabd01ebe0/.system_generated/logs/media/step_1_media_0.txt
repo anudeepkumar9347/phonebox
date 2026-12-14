@@ -1,0 +1,1063 @@
+# PHONEBOX
+## End-to-End Product Design and Engineering Specification
+
+**Project:** Phonebox — iOS 10-inspired Ubuntu Touch and OrbitNAS control experience  
+**Target device:** POCO M3 (citrus)  
+**Host system:** Ubuntu Touch / Lomiri  
+**NAS:** Acer Ubuntu Server — OrbitNAS  
+**Development approach:** Native QML application, independent of the system shell initially  
+**Document version:** 1.0  
+**Date:** 12 December 2026
+
+---
+
+# 1. Project Overview
+
+## 1.1 Vision
+
+Phonebox transforms the POCO M3 into a dual-purpose device:
+
+1. A normal Ubuntu Touch smartphone.
+2. A dedicated touchscreen control centre for OrbitNAS when placed on a desk.
+
+The experience should feel like a carefully designed mobile operating system interface inspired by Apple iOS 10.
+
+This is not intended to be a conventional server monitoring application. It should feel like a complete, coherent product with its own interface language, interactions, transitions, typography, icons and information architecture.
+
+The NAS functionality should be integrated naturally into the interface.
+
+## 1.2 Core objectives
+
+- Preserve normal Ubuntu Touch functionality.
+- Introduce an iOS 10-inspired visual experience.
+- Provide an elegant desk dashboard.
+- Connect to OrbitNAS through home LAN and Tailscale.
+- Display real-time system and service information.
+- Eventually provide secure NAS management controls.
+- Maintain smooth performance on Snapdragon 662 hardware.
+- Avoid unnecessary modifications to Ubuntu Touch and Lomiri.
+
+## 1.3 Product philosophy
+
+The design must prioritize:
+
+- Precision over decoration.
+- Consistency over visual experimentation.
+- Functional hierarchy over excessive widgets.
+- Authentic interaction patterns over generic dashboard conventions.
+- Performance over expensive visual effects.
+- Clear feedback over decorative animations.
+
+The interface must never look like an automatically generated collection of cards.
+
+---
+
+# 2. Hardware and Platform Specification
+
+## 2.1 Target hardware
+
+| Component | Specification |
+|---|---|
+| Device | POCO M3 |
+| Codename | citrus |
+| Processor | Snapdragon 662 |
+| GPU | Adreno 610 |
+| RAM | 6 GB |
+| Storage | 64 GB |
+| Display | 6.53-inch IPS LCD |
+| Resolution | 1080 × 2340 |
+| Aspect ratio | 19.5:9 |
+| Refresh rate | 60 Hz |
+| Orientation | Portrait initially |
+
+The display includes a waterdrop notch, rounded bottom corners and a visible lower chin.
+
+These physical characteristics must be considered in every screen design.
+
+## 2.2 Design constraints
+
+- Never place critical content behind the notch.
+- Account for the bottom system gesture/navigation area.
+- Avoid very small text.
+- Maintain readable contrast.
+- Do not use pure black as the primary dark background.
+- Limit GPU-intensive blur and transparency.
+- Keep animation frame times consistent with the physical 60 Hz display.
+
+The design reference resolution is 1080 × 2340 pixels. Actual application coordinates must be based on the device's logical display dimensions and scaling configuration rather than assuming that every QML coordinate represents one physical pixel.
+
+---
+
+# 3. Visual Design Specification
+
+## 3.1 Primary design reference: iOS 10
+
+The primary reference is the iOS 10 visual language from approximately 2016.
+
+The project should study and recreate its design principles:
+
+- Typography hierarchy.
+- Status bar presentation.
+- Translucent navigation bars.
+- Notification surfaces.
+- Control Centre composition.
+- Rounded rectangular controls.
+- Consistent icon geometry.
+- Layered interface surfaces.
+- Predictable touch interactions.
+- Restrained transition animations.
+
+This is an inspiration and implementation reference, not a direct reuse of Apple's proprietary system files or artwork.
+
+## 3.2 Visual identity
+
+The visual language should combine:
+
+**iOS 10 characteristics**
+- Light interface surfaces.
+- Restrained translucent panels.
+- Clearly separated content regions.
+- Refined iconography.
+- Consistent spacing.
+- Subtle shadows and depth.
+- Strong typography hierarchy.
+
+**Phonebox characteristics**
+- NAS-specific status presentation.
+- Desktop-oriented clock.
+- System health indicators.
+- Storage visualization.
+- Network activity.
+- Server service controls.
+- Connection status.
+
+The combination should look intentional rather than like two unrelated design systems placed together.
+
+## 3.3 Colour system
+
+The application should support light and dark themes.
+
+### Dark palette
+
+| Token | Suggested value | Purpose |
+|---|---|---|
+| Background | `#171C24` | Main background |
+| Elevated surface | `#222A35` | Panels |
+| Secondary surface | `#293442` | Nested surfaces |
+| Primary text | `#F4F6F9` | Main text |
+| Secondary text | `#AAB4C1` | Supporting text |
+| Separator | `#394453` | Dividers |
+| Accent blue | `#1687F8` | Primary interaction |
+| Success | `#34C759` | Healthy services |
+| Warning | `#FFCC00` | Warnings |
+| Critical | `#FF3B30` | Errors |
+
+### Light palette
+
+| Token | Suggested value | Purpose |
+|---|---|---|
+| Background | `#F2F2F7` | Main background |
+| Elevated surface | `#FFFFFF` | Panels |
+| Secondary surface | `#E5E5EA` | Secondary areas |
+| Primary text | `#1C1C1E` | Main text |
+| Secondary text | `#636366` | Supporting text |
+| Separator | `#D1D1D6` | Dividers |
+| Accent blue | `#007AFF` | Primary interaction |
+
+These are initial design tokens. They must be reviewed against actual display rendering before final approval.
+
+## 3.4 Typography
+
+Typography should establish a consistent hierarchy.
+
+Recommended hierarchy:
+
+| Element | Relative treatment |
+|---|---|
+| Main clock | Very large, regular weight |
+| Screen title | Large, semibold |
+| Section title | Medium, semibold |
+| Metric value | Large, medium |
+| Metric label | Small, regular |
+| Supporting information | Small, regular |
+| Status indicator | Small, medium |
+
+Use a legally available font with an SF-style appearance. Do not assume Apple's San Francisco font can be redistributed with the application.
+
+The type system should define font size, weight, line height, letter spacing and truncation behaviour centrally.
+
+## 3.5 Spacing and geometry
+
+Create a reusable spacing system.
+
+Suggested base spacing unit: 4 logical pixels.
+
+| Token | Value |
+|---|---:|
+| XS | 4 |
+| SM | 8 |
+| MD | 12 |
+| LG | 16 |
+| XL | 24 |
+| XXL | 32 |
+
+Suggested component radii:
+
+- Small controls: 8–10 units.
+- Standard panels: 12–16 units.
+- Large dashboard surfaces: 18–22 units.
+- Circular controls: fully rounded.
+
+These are design starting points, not arbitrary values to be mixed throughout the application.
+
+All measurements must be implemented as design tokens.
+
+## 3.6 Iconography
+
+Use a consistent icon family.
+
+Rules:
+
+- One consistent stroke/fill approach.
+- Consistent optical size.
+- Consistent alignment.
+- Avoid emoji for system functions.
+- Avoid mixing unrelated icon packs.
+- Design custom NAS-specific symbols where necessary.
+
+Icons should have clear meanings even without accompanying text.
+
+## 3.7 Glass and translucency
+
+Translucency should be used selectively.
+
+Appropriate locations:
+
+- Control Centre.
+- Navigation overlays.
+- Notification panels.
+- Floating quick controls.
+
+Avoid applying expensive live blur to every dashboard panel.
+
+On the Adreno 610, a layered translucent appearance can be achieved using semi-transparent surfaces, subtle borders and restrained shadows without relying on constant backdrop blur.
+
+---
+
+# 4. Application Information Architecture
+
+The application should have a predictable navigation structure.
+
+## 4.1 Primary screens
+
+### Screen A — Home / Phone Mode
+
+Purpose: normal phone usage with a compact NAS presence.
+
+Elements:
+
+- Phonebox application entry point.
+- Compact NAS connection indicator.
+- Last-known NAS status.
+- Alerts.
+- Quick dashboard access.
+
+This must not replace the normal Ubuntu Touch home environment in the first release.
+
+### Screen B — Desk Dashboard
+
+Purpose: primary information display.
+
+Elements:
+
+1. Clock and date.
+2. NAS connection state.
+3. CPU utilization.
+4. RAM utilization.
+5. Storage utilization.
+6. Network upload/download activity.
+7. Docker service status.
+8. Application availability.
+9. Recent alerts.
+
+The screen should use a clear visual hierarchy.
+
+Not every metric should receive equal visual importance.
+
+The clock and NAS availability should be immediately visible. Detailed metrics should be secondary.
+
+### Screen C — Control Centre
+
+Purpose: quick device and NAS controls.
+
+Potential controls:
+
+- Wi-Fi status shortcut.
+- Brightness shortcut.
+- Volume shortcut.
+- Display settings.
+- LAN/Tailscale connection status.
+- NAS refresh.
+- Desk mode.
+- NAS service shortcuts.
+
+System-level controls must use supported Ubuntu Touch APIs. The application must not assume unrestricted access to system settings.
+
+### Screen D — NAS Overview
+
+Purpose: detailed OrbitNAS monitoring.
+
+Sections:
+
+- System information.
+- Processor.
+- Memory.
+- Storage.
+- Network.
+- Docker.
+- Applications.
+- Backup status.
+
+### Screen E — Storage
+
+Purpose: display NAS storage health.
+
+Information:
+
+- NVMe capacity.
+- HDD capacity.
+- MergerFS pool.
+- Used and available storage.
+- Mount status.
+- Storage warnings.
+
+The application must display the actual server-reported values rather than calculate or invent server storage information.
+
+### Screen F — Services
+
+Purpose: monitor OrbitNAS applications.
+
+Potential services:
+
+- OrbitNAS API.
+- OrbitNAS web interface.
+- Docker containers.
+- Jellyfin.
+- Future music application.
+- Future drive application.
+
+Each service should have:
+
+- Name.
+- Current status.
+- Last checked time.
+- Relevant port or service information.
+- Available actions.
+
+### Screen G — Settings
+
+Purpose: configuration.
+
+Sections:
+
+- Appearance.
+- Light/dark theme.
+- Connection settings.
+- LAN endpoint.
+- Tailscale endpoint.
+- Authentication.
+- Refresh interval.
+- Notifications.
+- Desk mode.
+- Diagnostics.
+
+---
+
+# 5. Desk Mode Behaviour
+
+Desk mode is a central feature.
+
+The phone should remain a normal phone when used normally and provide a dedicated dashboard experience when placed on its desk stand.
+
+## 5.1 Initial activation
+
+For the first release, desk mode should be manually activated.
+
+Possible methods:
+
+- An application toggle.
+- A dashboard shortcut.
+- A persistent in-app setting.
+
+Automatic charging detection can be investigated later.
+
+## 5.2 Desk dashboard behaviour
+
+When activated:
+
+- Switch to the desk-oriented layout.
+- Display a larger clock.
+- Display NAS connectivity prominently.
+- Show system metrics.
+- Reduce unnecessary navigation.
+- Provide access to detailed screens.
+- Optionally request that the display remain awake.
+
+Screen-awake behaviour must be tested against the actual Ubuntu Touch version and available application permissions.
+
+## 5.3 Idle state
+
+An optional ambient display can be introduced later.
+
+It may show:
+
+- Time.
+- Date.
+- NAS status.
+- Important alerts.
+
+It should not continuously redraw expensive effects.
+
+---
+
+# 6. System Architecture
+
+## 6.1 Architecture overview
+
+The project consists of two independent systems.
+
+### Client: Phonebox
+
+Runs on the POCO M3.
+
+Responsibilities:
+
+- Rendering.
+- Navigation.
+- User interaction.
+- NAS connection management.
+- Authentication.
+- Metrics presentation.
+- Local preferences.
+- Cached status.
+- Alerts.
+
+### Server: OrbitNAS
+
+Runs on the Acer Ubuntu Server.
+
+Responsibilities:
+
+- System monitoring.
+- Storage information.
+- Docker information.
+- Application health.
+- Backup information.
+- Management actions.
+- Authentication.
+- Authoritative system state.
+
+The phone must not become responsible for hosting NAS services.
+
+## 6.2 Technology stack
+
+| Component | Technology |
+|---|---|
+| Operating system | Ubuntu Touch |
+| Desktop shell | Lomiri |
+| Interface | Qt Quick / QML |
+| Initial application logic | QML JavaScript |
+| Backend | Existing Python API |
+| Communication | HTTPS REST |
+| Future live updates | WebSocket |
+| Remote connectivity | Tailscale |
+| Local preferences | Qt settings / application storage |
+| Packaging | Clickable |
+| Source control | Git / GitHub |
+
+Ubuntu Touch supports native QML applications and Clickable packaging. The actual Qt version and available QML modules must be verified on the installed POCO M3 image before choosing specific APIs.
+
+## 6.3 Logical component structure
+
+Phonebox should be divided into the following modules:
+
+**Presentation layer**
+- Dashboard.
+- Control Centre.
+- Storage.
+- Services.
+- Settings.
+- Notifications.
+
+**Application layer**
+- Navigation manager.
+- Theme manager.
+- Desk mode manager.
+- State manager.
+- Refresh scheduler.
+
+**Connectivity layer**
+- LAN endpoint.
+- Tailscale endpoint.
+- Connection selector.
+- Authentication manager.
+- Retry and timeout handling.
+
+**Data layer**
+- Metrics model.
+- Service model.
+- Storage model.
+- Alert model.
+- Local preferences.
+- Last-known status.
+
+Avoid building one giant QML file or one global singleton containing all application logic.
+
+---
+
+# 7. OrbitNAS Integration
+
+## 7.1 Existing server
+
+OrbitNAS currently uses:
+
+- Ubuntu Server LTS.
+- Python backend.
+- JavaScript web interface.
+- Docker Compose.
+- API port 8000.
+- Web interface port 4173.
+- NVMe application storage.
+- HDD media storage.
+- MergerFS storage pool.
+- Tailscale connectivity.
+
+The existing API should be reused.
+
+Do not create a second monitoring backend unless the existing backend cannot reasonably support the required functions.
+
+## 7.2 Proposed API contract
+
+The following endpoints are proposed names for the integration contract. Their existence has not yet been verified.
+
+| Method | Endpoint | Responsibility |
+|---|---|---|
+| GET | `/api/health` | API health |
+| GET | `/api/system/status` | CPU, RAM, uptime |
+| GET | `/api/storage` | Disk and pool information |
+| GET | `/api/network` | Network throughput |
+| GET | `/api/services` | Docker and application health |
+| GET | `/api/alerts` | Warnings and failures |
+
+Management endpoints can be designed separately.
+
+## 7.3 API response principles
+
+Responses should:
+
+- Use consistent JSON structures.
+- Include units.
+- Include timestamps.
+- Distinguish unavailable data from zero.
+- Return meaningful error information.
+- Avoid exposing secrets.
+- Use consistent HTTP status codes.
+
+Example proposed response:
+
+```json
+{
+  "cpu": {
+    "usage_percent": 18.5
+  },
+  "memory": {
+    "used_bytes": 2147483648,
+    "total_bytes": 8589934592
+  },
+  "uptime_seconds": 86400,
+  "timestamp": "2026-12-12T12:00:00Z"
+}
+```
+
+This is a design example, not a response retrieved from the existing server.
+
+## 7.4 LAN and Tailscale connectivity
+
+Phonebox should support two connection profiles.
+
+**LAN**
+- Reserved server IP or local DNS name.
+- Preferred for home use.
+- Lower latency.
+
+**Tailscale**
+- Tailscale IP or MagicDNS hostname.
+- Used when the phone is outside the home network.
+- Must authenticate and verify server availability.
+
+Connection selection should work as follows:
+
+1. Test the configured LAN endpoint.
+2. If unavailable, test the Tailscale endpoint.
+3. Use the first healthy endpoint.
+4. Display the selected route.
+5. Retry failed connections with controlled backoff.
+6. Show offline state if both endpoints fail.
+
+The application must not silently display stale data as live data.
+
+## 7.5 Security
+
+- Use HTTPS for remote API access.
+- Authenticate every management request.
+- Store credentials in protected application storage.
+- Never place passwords in source code.
+- Never expose the API directly to the public internet.
+- Require confirmation before destructive or disruptive operations.
+- Use read-only permissions for monitoring wherever possible.
+
+Tailscale provides connectivity; it does not replace application-level authentication.
+
+---
+
+# 8. Development Environment
+
+## 8.1 Development workflow
+
+The preferred workflow is:
+
+1. Design screens on the development computer.
+2. Implement the interface using QML.
+3. Test at the target logical screen dimensions.
+4. Run the application on the development environment.
+5. Deploy to the POCO M3.
+6. Test touch behaviour and performance.
+7. Integrate the OrbitNAS API.
+8. Package and maintain the application.
+
+## 8.2 Ubuntu Touch packaging
+
+Use Clickable as the initial application development and packaging tool.
+
+Initial project generation:
+
+```bash
+clickable create
+```
+
+Select a QML-only application template.
+
+Then build and deploy using the commands appropriate to the installed Clickable version and configured device connection.
+
+Official development reference:
+
+https://docs.ubports.com/en/latest/appdev/
+
+## 8.3 Device verification
+
+Before implementation, verify:
+
+- Ubuntu Touch version.
+- Installed Qt version.
+- Available QML modules.
+- Screen logical dimensions.
+- Display scaling.
+- Application confinement requirements.
+- Network permission availability.
+- Clickable deployment compatibility.
+
+The device's existing Lomiri installation should not be modified during the initial application development.
+
+---
+
+# 9. Project Directory Structure
+
+Suggested structure:
+
+```text
+phonebox/
+│
+├── clickable.yaml
+├── manifest.json
+├── apparmor.json
+│
+├── qml/
+│   ├── Main.qml
+│   │
+│   ├── pages/
+│   │   ├── Dashboard.qml
+│   │   ├── StoragePage.qml
+│   │   ├── ServicesPage.qml
+│   │   ├── SettingsPage.qml
+│   │   └── ControlCentre.qml
+│   │
+│   ├── components/
+│   │   ├── Clock.qml
+│   │   ├── StatusIndicator.qml
+│   │   ├── MetricRow.qml
+│   │   ├── StorageBar.qml
+│   │   └── NavigationBar.qml
+│   │
+│   ├── models/
+│   │   ├── SystemModel.qml
+│   │   ├── StorageModel.qml
+│   │   └── ServiceModel.qml
+│   │
+│   ├── services/
+│   │   ├── ApiClient.qml
+│   │   ├── ConnectionManager.qml
+│   │   ├── RefreshManager.qml
+│   │   └── SettingsManager.qml
+│   │
+│   └── theme/
+│       ├── Colors.qml
+│       ├── Typography.qml
+│       ├── Spacing.qml
+│       └── Dimensions.qml
+│
+├── assets/
+│   ├── icons/
+│   ├── fonts/
+│   └── images/
+│
+├── docs/
+│   ├── design-system.md
+│   ├── api-contract.md
+│   ├── architecture.md
+│   └── testing.md
+│
+└── README.md
+```
+
+The structure is a proposed architecture. Actual files should be added incrementally rather than generating unnecessary empty modules.
+
+---
+
+# 10. Development Milestones
+
+## M0 — Discovery and design foundation
+
+Objectives:
+
+- Verify Ubuntu Touch and Qt environment.
+- Inspect existing OrbitNAS API.
+- Document available metrics.
+- Define interface design tokens.
+- Establish screen dimensions.
+- Create visual references.
+- Confirm application packaging workflow.
+
+Deliverables:
+
+- Device compatibility report.
+- API inventory.
+- Design system specification.
+- Initial wireframes.
+- Development environment.
+
+Completion condition:
+
+The project has verified technical constraints and an approved visual direction.
+
+## M1 — Phonebox foundation
+
+Objectives:
+
+- Create the QML application.
+- Implement navigation.
+- Build the dashboard.
+- Implement phone and desk modes.
+- Add mock metrics.
+- Create connection settings.
+- Establish the design system.
+
+Deliverables:
+
+- Installable application.
+- Functional navigation.
+- Light and dark themes.
+- Dashboard with representative data.
+- Working desk layout.
+
+Completion condition:
+
+The application runs on the POCO M3 and the interface is visually consistent.
+
+## M2 — Live OrbitNAS integration
+
+Objectives:
+
+- Implement REST API client.
+- Connect through LAN.
+- Connect through Tailscale.
+- Display real CPU and RAM.
+- Display actual storage information.
+- Display service status.
+- Handle offline conditions.
+
+Completion condition:
+
+The application displays real NAS information and reconnects reliably.
+
+## M3 — NAS management
+
+Objectives:
+
+- Service restart.
+- Docker status.
+- Container logs.
+- Storage details.
+- Backup status.
+- Application management.
+
+Completion condition:
+
+Authenticated management operations work with confirmation and appropriate error handling.
+
+## M4 — Interface refinement
+
+Objectives:
+
+- Complete iOS 10-inspired visual details.
+- Refine transitions.
+- Improve typography.
+- Refine Control Centre.
+- Add notifications.
+- Improve ambient display.
+- Optimize performance.
+
+Completion condition:
+
+The interface feels like one coherent product, not a collection of independently designed screens.
+
+## M5 — Desk integration
+
+Objectives:
+
+- Improve startup workflow.
+- Add charging-state detection if supported.
+- Add display-awake policy.
+- Improve automatic connection recovery.
+- Add optional automatic desk-mode activation.
+
+Completion condition:
+
+The phone can operate as a reliable desk NAS display.
+
+## M6 — Lomiri integration
+
+Objectives:
+
+- Evaluate application launcher integration.
+- Evaluate deeper shell customization.
+- Investigate lock-screen integration.
+- Consider system-level modifications only when justified.
+
+Completion condition:
+
+Phonebox integrates with the existing system without compromising normal phone functionality.
+
+A custom Ubuntu Touch image is a separate, optional long-term project.
+
+---
+
+# 11. Testing and Quality Assurance
+
+## 11.1 Visual testing
+
+Every screen should be checked for:
+
+- Alignment.
+- Consistent margins.
+- Text hierarchy.
+- Icon proportions.
+- Touch target size.
+- Notch clearance.
+- Bottom navigation clearance.
+- Light/dark contrast.
+- Truncation and overflow.
+- Consistent component geometry.
+
+## 11.2 Functional testing
+
+Test:
+
+- Application startup.
+- Navigation.
+- Theme switching.
+- Desk mode switching.
+- LAN connectivity.
+- Tailscale connectivity.
+- Connection failure.
+- Server restart.
+- Stale-data indication.
+- Authentication failure.
+- API timeout.
+- Recovery after network loss.
+
+## 11.3 Performance testing
+
+Targets:
+
+- Smooth interaction at the device's 60 Hz limit where practical.
+- No blocking network calls on the UI thread.
+- No excessive memory allocation.
+- No unnecessary background polling.
+- No continuously animated dashboard components.
+- No excessive blur or large off-screen rendering layers.
+
+Qt Quick's performance guidance should be used during implementation and profiling.
+
+## 11.4 Security testing
+
+Verify:
+
+- No credentials in logs.
+- No credentials in Git.
+- No unauthenticated management actions.
+- No public API exposure.
+- Correct handling of invalid certificates.
+- Correct handling of expired sessions.
+- Confirmation for disruptive operations.
+
+---
+
+# 12. Risks and Limitations
+
+| Risk | Mitigation |
+|---|---|
+| Ubuntu Touch Qt version mismatch | Inspect the actual installed environment first |
+| Limited application permissions | Use supported Clickable confinement policies |
+| Adreno 610 performance | Avoid excessive live blur and unnecessary effects |
+| Tailscale application integration | Verify existing OS-level Tailscale connectivity before implementing |
+| API differences | Inspect OrbitNAS routes and schemas before integration |
+| Background application restrictions | Keep the first release foreground-oriented |
+| Lomiri modifications | Defer shell modifications |
+| System update compatibility | Keep Phonebox independent of system packages |
+
+A key technical restriction is that an ordinary confined application should not be assumed to have unrestricted access to other applications, system services or privileged operating-system functions.
+
+---
+
+# 13. First Development Sprint
+
+The first sprint should be deliberately small.
+
+### Task 1 — Inspect the POCO M3
+
+Record:
+
+- OS version.
+- Qt version.
+- QML module availability.
+- Display scaling.
+- Screen orientation.
+- Application installation capability.
+
+### Task 2 — Inspect OrbitNAS
+
+Record:
+
+- Existing API routes.
+- Existing response structures.
+- Authentication method.
+- Current health endpoint.
+- Storage endpoint or system information source.
+- Docker monitoring source.
+- LAN and Tailscale addresses.
+
+Do not invent API endpoints when existing ones can be reused.
+
+### Task 3 — Establish the design system
+
+Create:
+
+- Colour tokens.
+- Typography tokens.
+- Spacing scale.
+- Component dimensions.
+- Icon guidelines.
+- Screen layout specifications.
+
+### Task 4 — Create the first application
+
+Build:
+
+- Application shell.
+- Dashboard.
+- Navigation.
+- Theme manager.
+- Mock data model.
+- Connection settings.
+
+### Task 5 — Deploy and test
+
+Install on the POCO M3.
+
+Validate:
+
+- Launch reliability.
+- Touch input.
+- Screen scaling.
+- Visual alignment.
+- Performance.
+- Normal Ubuntu Touch operation.
+
+### Task 6 — Connect the NAS
+
+Replace mock metrics with real OrbitNAS responses.
+
+---
+
+# 14. Definition of the First Successful Release
+
+Phonebox Foundation 0.1 is successful when:
+
+1. It installs on the POCO M3.
+2. It launches without modifying Lomiri.
+3. It has a consistent iOS 10-inspired interface.
+4. It supports light and dark appearances.
+5. It has functional phone and desk layouts.
+6. It displays real CPU, RAM and storage information.
+7. It connects through LAN.
+8. It connects through Tailscale.
+9. It handles unavailable NAS connections.
+10. It preserves normal Ubuntu Touch functionality.
+
+---
+
+# 15. Final Engineering Decisions
+
+The following decisions are the baseline for development:
+
+| Area | Decision |
+|---|---|
+| Product | Phonebox |
+| Visual direction | iOS 10-inspired |
+| Interface framework | Qt Quick / QML |
+| Operating system | Ubuntu Touch |
+| Integration | Independent application first |
+| Target hardware | POCO M3 |
+| Main usage | Hybrid phone and desk display |
+| Placement | Desk stand |
+| NAS | Existing OrbitNAS |
+| Connectivity | LAN and Tailscale |
+| Initial communication | REST |
+| Later communication | WebSocket if needed |
+| Initial application data | Mock metrics |
+| First real integration | CPU, RAM, storage |
+| Shell modifications | Deferred |
+| Custom OS image | Deferred |
+| First release | Phonebox Foundation 0.1 |
+
+## Conclusion
+
+Phonebox should be developed as a complete, carefully designed application rather than a quick theme or a generic monitoring dashboard.
+
+The development order is:
+
+**Technical discovery → Design system → Screen design → QML implementation → Device testing → NAS integration → Management features → Desk automation → Lomiri integration.**
+
+The most important quality requirement is visual consistency. Every screen, component, icon, animation and interaction must belong to the same design system.
+
+The first release should establish the foundation correctly. Additional functionality should be built on top of that foundation without compromising the design or the stability of Ubuntu Touch.
